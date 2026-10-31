@@ -1,0 +1,44 @@
+/* fume (Smoke): the glassy dashboard Umut liked (2026-11-01). Appended (not recoloured) when the
+   colour theme is fume; rounded like cam. Dark smoked glass, darker at the top and clearing toward
+   the bottom, a warm hairline, white for what is chosen, amber for the one call to action.
+   Generated from cam.css by colour mapping, then tuned; the motion lives in motion.js. */
+
+.gw-picker,
+.gw-assist-zone {
+  background-color: rgba(30, 24, 20, 0.92);
+  -glass-frame-color: rgba(255, 240, 225, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 214, 0.13);
+}
+
+.gw-card {
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.gw-zone {
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.gw-zone:hover {
+  background-color: #f2a25c;
+}
+
+.gw-preview {
+  background-color: rgba(242, 162, 92, 0.16);
+  -glass-frame-color: rgba(242, 162, 92, 0.85);
+}
+
+.gw-thumb {
+  border-radius: 14px;
+}
+
+.gw-thumb:hover,
+.gw-thumb:focus {
+  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.gw-thumb-title {
+  color: #f6f1ea;
+}
