@@ -14,6 +14,12 @@ function frameColor(alpha) {
     return [r / 255, g / 255, b / 255, alpha];
 }
 
+// wl-copy on GNOME opens a 1x1 window for a moment to reach the clipboard (no
+// data-control protocol here). It takes focus, so frames would flicker on every copy.
+export function isClipboardHelper(win) {
+    return win?.get_wm_class?.() === 'io.github.bugaevc.wl-clipboard' || win?.get_title?.() === 'wl-clipboard';
+}
+
 const TYPES = new Set([
     Meta.WindowType.NORMAL,
     Meta.WindowType.DIALOG,
@@ -27,10 +33,17 @@ export class Corners {
     constructor(settings) {
         this._settings = settings;
         this._tracked = new Map();
+        this._focus = global.display.focus_window;
         this._pending = new Map(); // window -> 'shown' handler, until it has an actor
         this._ids = [
             global.display.connect('window-created', (_d, win) => this._watch(win)),
-            global.display.connect('notify::focus-window', () => this.refreshAll()),
+            global.display.connect('notify::focus-window', () => {
+                const focus = global.display.focus_window;
+                if (isClipboardHelper(focus))
+                    return;
+                this._focus = focus;
+                this.refreshAll();
+            }),
         ];
         this._settingIds = [
             settings.connect('changed::chamfer', () => this.refreshAll()),
@@ -74,7 +87,7 @@ export class Corners {
     }
 
     _wants(win) {
-        return TYPES.has(win.get_window_type()) &&
+        return TYPES.has(win.get_window_type()) && !isClipboardHelper(win) &&
             !win.is_fullscreen() &&
             !(win.maximized_horizontally && win.maximized_vertically) &&
             !win.is_skip_taskbar?.();
@@ -103,7 +116,7 @@ export class Corners {
         const round = Boolean(currentPalette().round);
         entry.effect.setShape(w, h, frame.x - buffer.x, frame.y - buffer.y,
             frame.width, frame.height, round ? ROUND_RADIUS : this._settings.get_int('chamfer'), round);
-        entry.effect.setFrame(frameColor(win.has_focus() ? 0.55 : 0.16), 1);
+        entry.effect.setFrame(frameColor(win === this._focus ? 0.55 : 0.16), 1);
     }
 
     refreshAll() {
@@ -116,6 +129,8 @@ export class Corners {
         if (!entry)
             return;
         this._tracked.delete(win);
+        if (this._focus === win)
+            this._focus = null;
         // Either end may already be disposed (logout, a closing window): each step on its own.
         for (const [obj, id] of entry.ids) {
             try {
