@@ -6,10 +6,13 @@ import {currentPalette, recolor} from './theme.js';
 // Lavender like the island's frame (in the chosen colour theme); brighter on the focused window.
 // Round themes (cam): a white hairline, rounded corners of this radius instead of the cut.
 const ROUND_RADIUS = 12;
+// iOS theme (liquid): iPad-like windows, larger continuous-looking corners, a fainter hairline.
+const LIQUID_RADIUS = 16;
+const roundRadius = () => (currentPalette().liquid ? LIQUID_RADIUS : ROUND_RADIUS);
 
 function frameColor(alpha) {
     if (currentPalette().round)
-        return [1, 1, 1, alpha * 0.5];
+        return [1, 1, 1, alpha * (currentPalette().liquid ? 0.35 : 0.5)];
     const [r, g, b] = recolor(168, 132, 255);
     return [r / 255, g / 255, b / 255, alpha];
 }
@@ -115,7 +118,7 @@ export class Corners {
         const [w, h] = actor.get_size();
         const round = Boolean(currentPalette().round);
         entry.effect.setShape(w, h, frame.x - buffer.x, frame.y - buffer.y,
-            frame.width, frame.height, round ? ROUND_RADIUS : this._settings.get_int('chamfer'), round);
+            frame.width, frame.height, round ? roundRadius() : this._settings.get_int('chamfer'), round);
         entry.effect.setFrame(frameColor(win === this._focus ? 0.55 : 0.16), 1);
     }
 
