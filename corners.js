@@ -20,7 +20,9 @@ function frameColor(alpha) {
 // wl-copy on GNOME opens a 1x1 window for a moment to reach the clipboard (no
 // data-control protocol here). It takes focus, so frames would flicker on every copy.
 export function isClipboardHelper(win) {
-    return win?.get_wm_class?.() === 'io.github.bugaevc.wl-clipboard' || win?.get_title?.() === 'wl-clipboard';
+    return win?.get_wm_class?.() === 'io.github.bugaevc.wl-clipboard' || win?.get_title?.() === 'wl-clipboard' ||
+        // The Dynamic Island's file shelf window: it sits inside the island, no frame of its own.
+        win?.get_title?.() === 'ada-raf';
 }
 
 const TYPES = new Set([
