@@ -108,12 +108,13 @@ class ChamferEffect extends Clutter.ShaderEffect {
 export function chamferWidget(actor, cut, radius = cut) {
     const effect = new ChamferEffect();
     const update = () => {
+        // Off the stage there is no style yet (even get_size asks for it); notify::mapped runs this again.
+        if (!actor.get_stage())
+            return;
         const [w, h] = actor.get_size();
         const round = Boolean(currentPalette().round);
         effect.setShape(w, h, 0, 0, w, h, round ? Math.min(radius, w / 2, h / 2) : cut, round);
-        const node = actor.get_theme_node?.();
-        if (!node)
-            return;
+        const node = actor.get_theme_node();
         const [ok, c] = node.lookup_color('-glass-frame-color', false);
         if (!ok) {
             effect.setFrame([0, 0, 0, 0], 0);

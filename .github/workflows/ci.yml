@@ -21,3 +21,11 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libglib2.0-bin
           glib-compile-schemas --strict --dry-run schemas
+      - name: Build zip
+        run: |
+          sudo apt-get install -y -qq zip
+          ./build.sh pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: glass-windows
+          path: glass-windows@himuraw.shell-extension.zip

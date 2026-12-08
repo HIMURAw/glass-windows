@@ -11,9 +11,21 @@ schemas)
     glib-compile-schemas --strict schemas
     ;;
 pack)
-    extra=()
-    for js in *.js; do [[ "$js" == extension.js || "$js" == eslint.config.js ]] || extra+=(--extra-source="$js"); done
-    gnome-extensions pack --force --schema=schemas/org.gnome.shell.extensions.glass-windows.gschema.xml \
-        --extra-source=LICENSE --extra-source=themes "${extra[@]}" .
+    # The same zip either way; without GNOME's tools (in CI) it is put together by hand.
+    sources=(metadata.json stylesheet.css LICENSE themes schemas/*.gschema.xml)
+    for js in *.js; do [[ "$js" == eslint.config.js ]] || sources+=("$js"); done
+    if command -v gnome-extensions >/dev/null; then
+        extra=()
+        for f in "${sources[@]}"; do
+            case "$f" in
+            metadata.json|stylesheet.css|extension.js|schemas/*) ;;
+            *) extra+=("--extra-source=$f") ;;
+            esac
+        done
+        gnome-extensions pack --force --schema=schemas/org.gnome.shell.extensions.glass-windows.gschema.xml "${extra[@]}" .
+    else
+        rm -f "$UUID.shell-extension.zip"
+        zip -qr "$UUID.shell-extension.zip" "${sources[@]}"
+    fi
     ;;
 esac
