@@ -2,7 +2,7 @@
 
 A GNOME Shell extension that gives your windows 45° cut corners with a thin glass frame, and adds Windows 11 style snapping: Snap Layouts, Snap Assist and `Super`+arrow quarters.
 
-<!-- screenshot: wide desktop with two or three app windows showing the chamfered corners and thin lavender frame (focused window brighter), and the Snap Layouts picker open (Super+Z) under the focused window's top-right corner with one zone highlighted and the translucent preview showing where the window will land -->
+![Cut-corner window frame with the Snap Layouts picker open](screenshots/snap-layouts.webp)
 
 Part of [himura-desktop](https://github.com/HIMURAw/himura-desktop), but it works on its own.
 
@@ -103,13 +103,15 @@ gsettings --schemadir $SCHEMA reset-recursively org.gnome.shell.extensions.glass
 
 ## Colour themes
 
-On its own, Glass Windows is violet. With the Mor theme from [himura-desktop](https://github.com/HIMURAw/himura-desktop), the `tema-rengi` command recolours the frame, the layouts picker and Snap Assist live, with no restart. The extension reads `~/.config/tema/current.json` and watches it for changes. The themes it knows are `turkuaz` (turquoise), `yesil` (green), `mavi` (blue), `mor` (violet), `gri` (grey) and `cam` (glass).
+On its own, Glass Windows is violet. It follows the colour theme in `~/.config/tema/current.json` and recolours the frame, the layouts picker and Snap Assist live when the file changes, with no restart. The themes are `turkuaz` (turquoise), `yesil` (green), `mavi` (blue), `mor` (violet), `gri` (grey), `cam` (glass: soft blue, rounded corners), `fume` (smoked glass with an amber accent) and `ios` (liquid glass, iOS blue).
+
+With [himura-desktop](https://github.com/HIMURAw/himura-desktop), `glass-theme blue` switches every part of the set at once. Without it, write the file yourself:
 
 ```bash
-tema-rengi mavi
+mkdir -p ~/.config/tema && echo '{"name": "mavi"}' > ~/.config/tema/current.json
 ```
 
-The `cam` theme also changes the shape: windows get rounded corners (12 px, so `chamfer` is not used) with a faint white frame, and the panels get a rounded glass look.
+The round themes (`cam`, `fume`, `ios`) also change the shape: windows get rounded corners (12 px, so `chamfer` is not used) with a faint white frame, and the panels get a rounded glass look.
 
 ## Troubleshooting
 
